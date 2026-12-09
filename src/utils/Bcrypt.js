@@ -1,8 +1,9 @@
 import bcrypt from 'bcrypt';
+import Constatns from '../config/Constants.js';
 
 export const hashPassword = async(password) => {
   try {
-    const salt = await bcrypt.genSalt(SALT_ROUNDS);
+    const salt = await bcrypt.genSalt(Constatns.SALT_ROUNDS);
     const hashed = await bcrypt.hash(password, salt);
     return hashed;
   } catch (err) {

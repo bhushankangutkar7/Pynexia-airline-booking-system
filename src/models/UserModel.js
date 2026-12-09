@@ -92,7 +92,7 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: 'USER'
     },
-    isActive: {
+    status: {
       type: DataTypes.ENUM(
         'ACTIVE',
         'INACTIVE'

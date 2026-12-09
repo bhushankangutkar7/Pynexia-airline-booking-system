@@ -36,7 +36,7 @@ module.exports = {
         allowNull: false,
         defaultValue: 'USER',
       },
-      is_active: {
+      status: {
         type: Sequelize.ENUM('ACTIVE', 'INACTIVE'),
         allowNull: false,
         defaultValue: 'ACTIVE',
