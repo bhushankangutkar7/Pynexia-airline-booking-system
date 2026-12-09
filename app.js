@@ -5,14 +5,11 @@ import { dbConnect } from './src/config/DBConnect.js';
 import globalErrorHandler from './src/middleware/GlobalErrorHandler.js';
 import Constants from './src/config/Constants.js';
 import sendResponse from './src/utils/SendResponse.js';
-import authRoutes from './src/routes/AuthRoutes.js';
+import apiRoutes from './src/routes/index.js';
 
 const { PORT } = Constants;
 
 const app = express();
-
-// Import DB Connect
-dbConnect();
 
 app.use(cors());
 app.use(helmet());
@@ -23,10 +20,22 @@ app.get('/health', (req, res, next) => {
   sendResponse(res, 200, 'Server is healthy');
 });
 
-app.use('/api/v1/auth/', authRoutes);
+app.use('/api/v1', apiRoutes);
 
 app.use(globalErrorHandler);
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
-});
+// Start server
+const startServer = async () => {
+  try {
+    await dbConnect();
+    app.listen(PORT, () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error('Server startup failed:', error);
+    process.exit(1);
+  }
+};
+
+startServer();

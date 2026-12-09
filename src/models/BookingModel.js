@@ -17,6 +17,23 @@ const BookingModel = sequelize.define(
         key: 'id'
       },
     },
+    userId: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      references: {
+        model: 'Users',
+        key: 'id'
+      },
+    },
+    seatCount: {
+      type: DataTypes.INTEGER,
+      allowNull: false,
+      defaultValue: 1,
+      validate: {
+        min: 1,
+        isInt: true,
+      },
+    },
     status: {
       type: DataTypes.ENUM(
         'Active', 
@@ -35,7 +52,7 @@ const BookingModel = sequelize.define(
     },
   },
   {
-    timestampes: true,
+    timestamps: true,
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
     paranoid: true,

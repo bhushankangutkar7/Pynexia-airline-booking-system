@@ -15,17 +15,6 @@ import sendError from '../utils/SendError.js';
 const globalErrorHandler = (err, req, res, next) => {
   const error = err || new Error('Unknown Server Error');
 
-  // // Helper for consistent error responses
-  // const sendError = (status, message, errors = undefined) => {
-  //   return res.status(status).json({
-  //     status,
-  //     success: false,
-  //     message,
-  //     ...(errors !== undefined && { errors }),
-  //     data: null,
-  //   });
-  // };
-
   // Yup validation errors
   if (error instanceof YupValidationError) {
     console.error('Yup validation error:', error.message);
@@ -140,48 +129,6 @@ const globalErrorHandler = (err, req, res, next) => {
       'Database operation failed'
     );
   }
-
-  // // Mongoose validation errors
-  // if (error instanceof mongoose.Error.ValidationError) {
-  //   console.error('Mongoose validation error:', error.message);
-
-  //   return sendError(
-  //     400,
-  //     'Bad Request! Mongoose validation failed',
-  //     Object.values(error.errors).map((item) => ({
-  //       field: item.path,
-  //       message: item.message,
-  //     }))
-  //   );
-  // }
-
-  // // MongoDB duplicate key error
-  // if (error.code === 11000) {
-  //   const field = Object.keys(error.keyValue || {})[0];
-
-  //   console.error('Mongoose duplicate key error:', error.message);
-
-  //   return sendError(
-  //     409,
-  //     'Duplicate record',
-  //     [{
-  //       field: field || null,
-  //       message: field
-  //         ? `${field} already exists`
-  //         : 'Duplicate record',
-  //     }]
-  //   );
-  // }
-
-  // // Mongoose cast errors
-  // if (error instanceof mongoose.Error.CastError) {
-  //   console.error('Mongoose cast error:', error.message);
-
-  //   return sendError(
-  //     400,
-  //     'Bad Request! Invalid data format'
-  //   );
-  // }
 
   // JWT errors
   if (

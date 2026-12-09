@@ -1,7 +1,7 @@
 import { sequelize } from '../config/DBConnect.js';
 import { DataTypes } from 'sequelize';
 
-const UserModel = sequelize.define(
+const User = sequelize.define(
   "User",
   {
     id: {
@@ -56,7 +56,7 @@ const UserModel = sequelize.define(
         },
         max: {
           args: [130],
-          mas: 'User Age must not exceed 130 years'
+          msg: 'User Age must not exceed 130 years',
         }
 
       },
@@ -75,18 +75,29 @@ const UserModel = sequelize.define(
       },
     },
     password: {
-      type: DataTypes.STRING,
+      type: DataTypes.STRING(255),
       allowNull: false,
-      unique: true,
       validate: {
         notEmpty: {
           msg: 'User Password is required',
         },
-        is : {
-          args: /^(?=.*[a-z]).(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&]).+$/,
-          msg: 'User must contain at least one lowercase letter, one uppercase letter, one number, and one special character (@$!%*?&)',
-        },
       }
+    },
+    role: {
+      type: DataTypes.ENUM(
+        'ADMIN',
+        'USER'
+      ),
+      allowNull: false,
+      defaultValue: 'USER'
+    },
+    isActive: {
+      type: DataTypes.ENUM(
+        'ACTIVE',
+        'INACTIVE'
+      ),
+      allowNull: false,
+      defaultValue: 'ACTIVE'      
     },
     deletedAt: {
       type: DataTypes.DATE,
@@ -103,4 +114,4 @@ const UserModel = sequelize.define(
   }
 );
 
-export default UserModel;
+export default User;

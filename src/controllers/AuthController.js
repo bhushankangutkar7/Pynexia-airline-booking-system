@@ -1,22 +1,55 @@
 import UserModel from '../models/UserModel.js';
+import httpError from '../utils/HttpError.js';
+import sendResponse from '../utils/SendResponse.js';
+import { generateToken } from '../utils/JWT.js';
+import { hashPassword, verifyPassword } from '../utils/Bcrypt.js';
 
-export const login = async(req, res, next) => {
+const publicUser = (user) => ({
+  id: user.id,
+  firstName: user.firstName,
+  lastName: user.lastName,
+  age: user.age,
+  email: user.email,
+});
+
+export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    
-    const User = await U
+    const { email, password } = req.validatedBody;
+    const user = await UserModel.findOne({ where: { email } });
 
-  } catch(error) {
-    console.error('Error in login controller:', error);
-    next(error);
+    if (!user || !(await verifyPassword(password, user.password))) {
+      throw httpError(401, 'Invalid email or password');
+    }
+
+    const accessToken = generateToken({id: user.id});
+
+    return sendResponse(res, 200, 'Login successful', {
+      user: publicUser(user),
+      token: accessToken,
+    });
+  } catch (error) {
+    return next(error);
   }
 };
 
-export const register = async(req, res, next) => {
+export const register = async (req, res, next) => {
   try {
+    const { password, ...userDetails } = req.validatedBody;
+    const hashedPassword = await hashPassword(password);
 
-  } catch(error) {
-    console.error('Error in register controller:', error);
-    next(error);
+    const user = await UserModel.create({
+      ...userDetails,
+      password: hashedPassword,
+    });
+
+    const accessToken = generateToken({id: user.id});
+
+    return sendResponse(res, 201, 'Passenger registered successfully', {
+      user: publicUser(user),
+      token: accessToken,
+    });
+
+  } catch (error) {
+    return next(error);
   }
 };
