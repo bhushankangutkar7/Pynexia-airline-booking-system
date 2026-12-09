@@ -1,9 +1,16 @@
 import bcrypt from 'bcrypt';
-import Constatns from '../config/Constants.js';
+import Constants from '../config/Constants.js';
+
+const { SALT_ROUNDS } = Constants;
+const saltRounds = Number(SALT_ROUNDS);
+
+if (!Number.isInteger(saltRounds) || saltRounds < 4 || saltRounds > 31) {
+  throw new Error('SALT_ROUNDS must be an integer between 4 and 31');
+}
 
 export const hashPassword = async(password) => {
   try {
-    const salt = await bcrypt.genSalt(Constatns.SALT_ROUNDS);
+    const salt = await bcrypt.genSalt(saltRounds);
     const hashed = await bcrypt.hash(password, salt);
     return hashed;
   } catch (err) {
