@@ -1,7 +1,7 @@
 import { sequelize } from '../config/DBConnect.js';
 import { DataTypes } from 'sequelize';
 
-const FlightModel = sequelize.define(
+const Flight = sequelize.define(
   'Flight',
   {
     id: {
@@ -94,4 +94,4 @@ const FlightModel = sequelize.define(
 
 
 
-export default FlightModel;
+export default Flight;

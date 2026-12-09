@@ -11,7 +11,7 @@ export const hashPassword = async(password) => {
   };
 };
 
-export const verifyHashedPassword = async(password, hash) => {
+export const verifyPassword = async(password, hash) => {
   try{
     const isSame = await bcrypt.compare(password, hash);
     return isSame;

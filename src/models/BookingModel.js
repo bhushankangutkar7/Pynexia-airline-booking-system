@@ -1,7 +1,7 @@
 import { sequelize } from '../config/DBConnect.js';
 import { DataTypes } from 'sequelize';
 
-const BookingModel = sequelize.define(
+const Booking = sequelize.define(
   'Booking',
   {
     id: {
@@ -14,16 +14,20 @@ const BookingModel = sequelize.define(
       allowNull: false,
       references: {
         model: 'Flights',
-        key: 'id'
+        key: 'id',
       },
+      onUpdate: 'CASCADE',
+      onDelete: 'RESTRICT',
     },
     userId: {
       type: DataTypes.INTEGER,
       allowNull: false,
       references: {
         model: 'Users',
-        key: 'id'
+        key: 'id',
       },
+      onUpdate: 'CASCADE',
+      onDelete: 'RESTRICT',
     },
     seatCount: {
       type: DataTypes.INTEGER,
@@ -60,4 +64,4 @@ const BookingModel = sequelize.define(
   }
 );
 
-export default BookingModel;
+export default Booking;

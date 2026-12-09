@@ -1,10 +1,10 @@
-import { BookingModel, FlightModel, UserModel } from '../models/index.js';
+import { Booking, Flight, User } from '../models/index.js';
 import httpError from '../utils/HttpError.js';
 import { sequelize } from '../config/DBConnect.js';
 import sendResponse from '../utils/SendResponse.js';
 
 const passengerInclude = {
-  model: UserModel,
+  model: User,
   as: 'passenger',
   attributes: ['id', 'firstName', 'lastName', 'age', 'email'],
 };
@@ -13,7 +13,7 @@ export const createBooking = async (req, res, next) => {
   try {
     const booking = await sequelize.transaction(async (transaction) => {
       const { flightId, seatCount } = req.validatedBody;
-      const flight = await FlightModel.findByPk(flightId, {
+      const flight = await Flight.findByPk(flightId, {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });
@@ -31,15 +31,15 @@ export const createBooking = async (req, res, next) => {
         { transaction }
       );
 
-      return BookingModel.create(
+      return Booking.create(
         { flightId, userId: req.user.id, seatCount, status: 'Active' },
         { transaction }
       );
     });
 
-    const bookingWithFlight = await BookingModel.findByPk(booking.id, {
+    const bookingWithFlight = await Booking.findByPk(booking.id, {
       include: [
-        { model: FlightModel, as: 'flight' },
+        { model: Flight, as: 'flight' },
         passengerInclude,
       ],
     });
@@ -51,10 +51,10 @@ export const createBooking = async (req, res, next) => {
 
 export const getBookings = async (req, res, next) => {
   try {
-    const bookings = await BookingModel.findAll({
+    const bookings = await Booking.findAll({
       where: { userId: req.user.id },
       include: [
-        { model: FlightModel, as: 'flight' },
+        { model: Flight, as: 'flight' },
         passengerInclude,
       ],
       order: [['createdAt', 'DESC']],
@@ -68,10 +68,10 @@ export const getBookings = async (req, res, next) => {
 
 export const getBooking = async (req, res, next) => {
   try {
-    const booking = await BookingModel.findOne({
+    const booking = await Booking.findOne({
       where: { id: req.validatedParams.id, userId: req.user.id },
       include: [
-        { model: FlightModel, as: 'flight' },
+        { model: Flight, as: 'flight' },
         passengerInclude,
       ],
     });
@@ -86,7 +86,7 @@ export const getBooking = async (req, res, next) => {
 export const cancelBooking = async (req, res, next) => {
   try {
     const booking = await sequelize.transaction(async (transaction) => {
-      const currentBooking = await BookingModel.findOne({
+      const currentBooking = await Booking.findOne({
         where: { id: req.validatedParams.id, userId: req.user.id },
         transaction,
         lock: transaction.LOCK.UPDATE,
@@ -97,7 +97,7 @@ export const cancelBooking = async (req, res, next) => {
         throw httpError(409, 'Only active bookings can be cancelled');
       }
 
-      const flight = await FlightModel.findByPk(currentBooking.flightId, {
+      const flight = await Flight.findByPk(currentBooking.flightId, {
         transaction,
         lock: transaction.LOCK.UPDATE,
       });

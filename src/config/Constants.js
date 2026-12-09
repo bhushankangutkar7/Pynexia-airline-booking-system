@@ -10,7 +10,6 @@ const requiredEnvVariables = [
   'DB_HOST',
   'DB_PORT',
   'JWT_SECRET',
-  'ADMIN_API_KEY',
 ];
 
 // Check for missing environment variables
@@ -35,14 +34,6 @@ if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535 || PORT === DB_PORT) {
   throw new Error('PORT must be a valid port number (1-65535) and different from DB_PORT');
 }
 
-if (Buffer.byteLength(process.env.JWT_SECRET) < 32) {
-  throw new Error('JWT_SECRET must be at least 32 bytes');
-}
-
-if (Buffer.byteLength(process.env.ADMIN_API_KEY) < 32) {
-  throw new Error('ADMIN_API_KEY must be at least 32 bytes');
-}
-
 const Constants = {
   PORT,
   DB_NAME: process.env.DB_NAME,
@@ -51,7 +42,6 @@ const Constants = {
   DB_HOST: process.env.DB_HOST,
   DB_PORT,
   JWT_SECRET: process.env.JWT_SECRET,
-  ADMIN_API_KEY: process.env.ADMIN_API_KEY,
 };
 
 export default Constants;

@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import httpError from '../utils/HttpError.js';
-import { FlightModel } from '../models/index.js';
+import { Flight } from '../models/index.js';
 import sendResponse from '../utils/SendResponse.js';
 
 export const searchFlights = async (req, res, next) => {
@@ -21,7 +21,7 @@ export const searchFlights = async (req, res, next) => {
       where.departure = { [Op.gte]: start > now ? start : now, [Op.lt]: end };
     }
 
-    const flights = await FlightModel.findAll({
+    const flights = await Flight.findAll({
       where,
       order: [['departure', 'ASC']],
     });
@@ -34,7 +34,7 @@ export const searchFlights = async (req, res, next) => {
 
 export const getFlight = async (req, res, next) => {
   try {
-    const flight = await FlightModel.findByPk(req.validatedParams.id);
+    const flight = await Flight.findByPk(req.validatedParams.id);
     if (!flight) throw httpError(404, 'Flight not found');
 
     return sendResponse(res, 200, 'Flight retrieved successfully', flight);
@@ -45,7 +45,7 @@ export const getFlight = async (req, res, next) => {
 
 export const createFlight = async (req, res, next) => {
   try {
-    const flight = await FlightModel.create({
+    const flight = await Flight.create({
       ...req.validatedBody,
       availableSeats: req.validatedBody.availableSeats ?? req.validatedBody.totalSeats,
     });

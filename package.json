@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "dev": "nodemon ./app.js",
-    "db:migrate": "node ./src/scripts/migrate.js",
     "test": "node --test"
   },
   "keywords": [],
