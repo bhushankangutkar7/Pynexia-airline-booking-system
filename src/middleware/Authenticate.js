@@ -4,14 +4,20 @@ import sendResponse from '../utils/SendResponse.js';
 import { verifyToken } from '../utils/JWT.js';
 import { Op } from 'sequelize';
 
+const getBearerToken = (req) => {
+  const authorization = req.header('Authorization') || '';
+  const match = /^Bearer\s+([^\s]+)$/i.exec(authorization);
+
+  if (!match) {
+    throw httpError(401, 'Missing or invalid bearer token!');
+  }
+
+  return match[1];
+};
+
 export const isUser = async (req, res, next) => {
   try {
-    const token = req.header(`Authorization`).split('Bearer ')[1]
-    
-    if(!token) {
-      throw httpError(401, 'Missing token!');
-    }
-
+    const token = getBearerToken(req);
     const decodedToken = verifyToken(token);
 
     if (
@@ -48,12 +54,7 @@ export const isUser = async (req, res, next) => {
 
 export const isAdmin = async (req, res, next) => {
   try {
-    const token = req.header(`Authorization`).split('Bearer ')[1]
-    
-    if(!token) {
-      throw httpError(401, 'Missing token!');
-    }
-
+    const token = getBearerToken(req);
     const decodedToken = verifyToken(token);
 
     if (
